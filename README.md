@@ -1,6 +1,28 @@
 # Rent Roll Cleaner & Validator
 
+[![CI](https://github.com/Kanishk7436/rentroll-cleaner/actions/workflows/ci.yml/badge.svg)](https://github.com/Kanishk7436/rentroll-cleaner/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-2.x-150458?logo=pandas&logoColor=white)
+
 A Python automation tool that transforms messy, multi-row rent roll exports from property management software into clean, analysis-ready Excel workbooks — and validates every number against the source.
+
+### Before → after
+
+The export spreads each unit over one row per charge, plus a subtotal:
+
+| Unit | Name | Charge | Amount |
+|---|---|---|---|
+| 101 | Alex Johnson | rrent | 1,295 |
+| | | outpark | 50 |
+| | | vwaste | 18 |
+| | | pestctrl | 5 |
+| | | Total | 1,368 |
+
+The cleaner pivots it to one row per unit, with every charge in its own column, and the validator proves each number still matches the source:
+
+| Unit | Name | Amount (base rent) | outpark | vwaste | pestctrl | … | Total Charges | Move In | Lease Expiration |
+|---|---|---|---|---|---|---|---|---|---|
+| 101 | Alex Johnson | 1,295 | 50 | 18 | 5 | … | 1,368 | 2023-03-01 | 2025-02-28 |
 
 ## The Problem
 
@@ -65,6 +87,14 @@ python validate_rent_roll.py
 
 The header detection handles common export layouts automatically. If it fails, see Troubleshooting below.
 
+## Tests
+
+```bash
+pip install pytest && pytest
+```
+
+The suite runs the whole pipeline in a temp folder (generate → clean → validate) and checks the validator passes a correct clean. It then **breaks the cleaned workbook three ways** — a changed charge, a changed lease date, a dropped unit — and checks the validator fails each time, so the safety net is itself tested. CI runs it on every push.
+
 ## Project Structure
 
 ```
@@ -72,6 +102,7 @@ clean_rent_roll.py        # Parsing and restructuring logic
 validate_rent_roll.py     # Validation and reporting
 generate_sample_data.py   # Generates sample_rent_roll.xlsx for demo
 sample_rent_roll.xlsx     # Fake data — safe to commit
+tests/                    # End-to-end pytest suite, run in CI
 requirements.txt
 ```
 

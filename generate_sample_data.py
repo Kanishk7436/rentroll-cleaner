@@ -130,5 +130,6 @@ for col_cells in ws.columns:
 
 wb.save(OUTPUT)
 print(f"Sample data written to {OUTPUT}")
-print(f"Units: {len([u for u in UNITS if u['charges']])}")
+occupied = len([u for u in UNITS if u['charges']])
+print(f"Units: {len(UNITS)} ({occupied} occupied, {len(UNITS) - occupied} vacant)")
 print("Run: python clean_rent_roll.py")
